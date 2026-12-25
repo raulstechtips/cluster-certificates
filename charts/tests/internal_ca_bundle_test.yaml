@@ -8,7 +8,7 @@ tests:
   - it: is off by default
     asserts:
       - hasDocuments: {count: 0}
-  - it: shares only the certificate and never writes to the namespace of the private key
+  - it: shares only the root certificate and never writes to the namespace of the private key
     values: [../ci/all-on-values.yaml]
     asserts:
       - equal: {path: metadata.name, value: fake-internal-ca-key-pair}
@@ -16,7 +16,7 @@ tests:
           path: spec
           value:
             sources:
-              - secret: {name: fake-internal-ca-key-pair, key: tls.crt}
+              - secret: {name: fake-root-ca-key-pair, key: tls.crt}
             target:
               secret:
                 key: ca.crt
@@ -25,6 +25,16 @@ tests:
               namespaceSelector:
                 matchExpressions:
                   - {key: kubernetes.io/metadata.name, operator: NotIn, values: [cert-manager]}
+  - it: also trusts the old CA during a change of the root
+    values: [../ci/all-on-values.yaml]
+    set:
+      internalCA.previousCASecretName: fake-old-ca
+    asserts:
+      - equal:
+          path: spec.sources
+          value:
+            - secret: {name: fake-root-ca-key-pair, key: tls.crt}
+            - secret: {name: fake-old-ca, key: tls.crt}
   - it: works with the default names
     set:
       internalCA.enabled: true
@@ -33,7 +43,7 @@ tests:
   - it: rejects a Secret that trust-manager cannot write
     set:
       internalCA.enabled: true
-      internalCA.secretName: other-ca
+      internalCA.sharedSecretName: other-ca
     asserts:
       - failedTemplate:
           errorMessage: trust-manager.secretTargets.authorizedSecrets must contain other-ca, or trust-manager cannot share the internal CA

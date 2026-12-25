@@ -117,30 +117,98 @@
       "additionalProperties": false,
       "required": [
         "enabled",
-        "name",
-        "commonName",
-        "secretName",
-        "issuerName"
+        "root",
+        "intermediate",
+        "issuerName",
+        "sharedSecretName",
+        "previousCASecretName"
       ],
       "properties": {
         "enabled": {
           "type": "boolean"
         },
-        "name": {
-          "type": "string",
-          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        "root": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "commonName",
+            "secretName",
+            "issuerName",
+            "duration",
+            "renewBefore"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+            },
+            "commonName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "secretName": {
+              "type": "string",
+              "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+            },
+            "issuerName": {
+              "type": "string",
+              "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+            },
+            "duration": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*h$"
+            },
+            "renewBefore": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*h$"
+            }
+          }
         },
-        "commonName": {
-          "type": "string",
-          "minLength": 1
-        },
-        "secretName": {
-          "type": "string",
-          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        "intermediate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "commonName",
+            "secretName",
+            "duration",
+            "renewBefore"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+            },
+            "commonName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "secretName": {
+              "type": "string",
+              "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+            },
+            "duration": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*h$"
+            },
+            "renewBefore": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]*h$"
+            }
+          }
         },
         "issuerName": {
           "type": "string",
           "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        },
+        "sharedSecretName": {
+          "type": "string",
+          "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
+        },
+        "previousCASecretName": {
+          "type": "string",
+          "pattern": "^([a-z0-9]([-a-z0-9]*[a-z0-9])?)?$"
         }
       }
     },

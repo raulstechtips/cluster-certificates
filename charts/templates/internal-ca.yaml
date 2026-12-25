@@ -1,5 +1,7 @@
 {{- if .Values.internalCA.enabled }}
-# Signs only the CA certificate below.
+{{- $root := .Values.internalCA.root }}
+{{- $intermediate := .Values.internalCA.intermediate }}
+# Signs only the root CA below.
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata:
@@ -12,25 +14,58 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: {{ .Values.internalCA.name }}
+  name: {{ $root.name }}
   namespace: {{ .Release.Namespace }}
   labels:
     {{- include "cluster-certificates.labels" . | nindent 4 }}
 spec:
   isCA: true
-  commonName: {{ .Values.internalCA.commonName | quote }}
-  secretName: {{ .Values.internalCA.secretName }}
-  duration: 8760h # 1 year
-  # Must be longer than the lifetime of the certificates that this CA signs.
-  renewBefore: 2880h # 120 days
+  commonName: {{ $root.commonName | quote }}
+  secretName: {{ $root.secretName }}
+  duration: {{ $root.duration }}
+  renewBefore: {{ $root.renewBefore }}
   privateKey:
-    # A new key makes all certificates that this CA signed invalid. Change it only as a planned task.
+    # A new key makes all certificates below this root invalid. Change it only as a planned task.
     rotationPolicy: Never
     algorithm: ECDSA
     size: 256
   issuerRef:
     name: selfsigned-issuer
     kind: ClusterIssuer
+---
+# Signs only the intermediate CA below. It is not a ClusterIssuer, so other namespaces cannot use the root.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: {{ $root.issuerName }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cluster-certificates.labels" . | nindent 4 }}
+spec:
+  ca:
+    secretName: {{ $root.secretName }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ $intermediate.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cluster-certificates.labels" . | nindent 4 }}
+spec:
+  isCA: true
+  commonName: {{ $intermediate.commonName | quote }}
+  secretName: {{ $intermediate.secretName }}
+  duration: {{ $intermediate.duration }}
+  renewBefore: {{ $intermediate.renewBefore }}
+  privateKey:
+    # Safe, because each server sends the intermediate that signed its certificate.
+    rotationPolicy: Always
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: {{ $root.issuerName }}
+    kind: Issuer
 ---
 # Signs the certificates of the databases, Redis and MinIO.
 apiVersion: cert-manager.io/v1
@@ -41,5 +76,5 @@ metadata:
     {{- include "cluster-certificates.labels" . | nindent 4 }}
 spec:
   ca:
-    secretName: {{ .Values.internalCA.secretName }}
+    secretName: {{ $intermediate.secretName }}
 {{- end }}

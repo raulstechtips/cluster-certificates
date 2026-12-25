@@ -12,10 +12,17 @@ infisical:
   environmentSlug: fake-environment
 internalCA:
   enabled: true
-  name: fake-internal-ca
-  commonName: ca.example.test
-  secretName: fake-internal-ca-key-pair
+  root:
+    name: fake-root-ca
+    commonName: Fake Root CA
+    secretName: fake-root-ca-key-pair
+    issuerName: fake-root-ca-issuer
+  intermediate:
+    name: fake-intermediate-ca
+    commonName: Fake Intermediate CA
+    secretName: fake-intermediate-ca-key-pair
   issuerName: fake-internal-ca-issuer
+  sharedSecretName: fake-internal-ca-key-pair
 wildcardCertificates:
   - name: fake-production
     secretName: fake-production-tls
