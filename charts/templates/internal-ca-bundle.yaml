@@ -1,9 +1,10 @@
 {{- if .Values.internalCA.enabled }}
-{{- $secretName := .Values.internalCA.secretName }}
+{{- $secretName := .Values.internalCA.sharedSecretName }}
 {{- if not (has $secretName (index .Values "trust-manager").secretTargets.authorizedSecrets) }}
 {{- fail (printf "trust-manager.secretTargets.authorizedSecrets must contain %s, or trust-manager cannot share the internal CA" $secretName) }}
 {{- end }}
-# Copies only the CA certificate, not the private key, to all other namespaces.
+# Copies only the root certificate, not the private key, to all other namespaces.
+# Do not add the intermediate: the apps would then need a change at each of its rotations.
 apiVersion: trust.cert-manager.io/v1alpha1
 kind: Bundle
 metadata:
@@ -13,10 +14,13 @@ metadata:
 spec:
   sources:
     - secret:
-        name: {{ $secretName }}
-        # The CA is self-signed, so tls.crt and ca.crt are the same certificate.
-        # trust-manager does not accept the same name and key for the source and the target.
+        name: {{ .Values.internalCA.root.secretName }}
         key: tls.crt
+    {{- with .Values.internalCA.previousCASecretName }}
+    - secret:
+        name: {{ . }}
+        key: tls.crt
+    {{- end }}
   target:
     secret:
       key: ca.crt
@@ -26,7 +30,7 @@ spec:
           cnpg.io/reload: ""
     namespaceSelector:
       matchExpressions:
-        # The source Secret with the private key is in this namespace. Never write to it.
+        # This namespace has the private keys. Never write to it.
         - key: kubernetes.io/metadata.name
           operator: NotIn
           values:

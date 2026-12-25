@@ -21,15 +21,31 @@ infisical:
   secretPath: /cloudflare
   recursive: true
 
-# The internal CA, its issuers, and the copy of its public certificate in all other namespaces.
-# Other charts use these names. Do not change them.
+# The internal CA. The root signs only the intermediate, and the intermediate signs the certificates of the apps.
+# All other namespaces get only the public certificate of the root.
 internalCA:
   enabled: false
-  name: raulstechtips-internal-ca
-  commonName: k8s-internal-ca.cluster.local
-  # The Secret with the CA private key. In the other namespaces, the Secret with this name has only ca.crt.
-  secretName: raulstechtips-internal-ca-key-pair
+  root:
+    name: raulstechtips-root-ca
+    commonName: raulstechtips Root CA
+    secretName: raulstechtips-root-ca-key-pair
+    issuerName: raulstechtips-root-ca-issuer
+    duration: 87600h # 10 years
+    # Must be longer than intermediate.duration.
+    renewBefore: 17520h # 2 years
+  intermediate:
+    name: raulstechtips-intermediate-ca
+    commonName: raulstechtips Intermediate CA
+    secretName: raulstechtips-intermediate-ca-key-pair
+    duration: 8760h # 1 year
+    # Must be longer than the lifetime of the certificates that the intermediate signs.
+    renewBefore: 2880h # 120 days
+  # Other charts use these two names. Do not change them.
   issuerName: raulstechtips-internal-ca-issuer
+  # The Secret with ca.crt in all other namespaces.
+  sharedSecretName: raulstechtips-internal-ca-key-pair
+  # Only for a change of the root: a Secret in the release namespace with the old CA, which stays trusted.
+  previousCASecretName: ""
 
 # Each entry can have a `reflector` list of namespaces. Without it, reflector copies the Secret to all namespaces.
 wildcardCertificates: []
@@ -41,6 +57,6 @@ trust-manager:
   secretTargets:
     # trust-manager can read all Secrets in the cluster, so that new namespaces get the CA automatically.
     enabled: true
-    # The only Secret that trust-manager can change. It must contain internalCA.secretName.
+    # The only Secret that trust-manager can change. It must contain internalCA.sharedSecretName.
     authorizedSecrets:
       - raulstechtips-internal-ca-key-pair

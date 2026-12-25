@@ -8,17 +8,17 @@ tests:
   - it: is off by default
     asserts:
       - hasDocuments: {count: 0}
-  - it: signs the CA with the self-signed issuer and keeps its private key
+  - it: signs the intermediate with the root, and the apps with the intermediate
     values: [../ci/all-on-values.yaml]
     asserts:
-      - hasDocuments: {count: 3}
+      - hasDocuments: {count: 5}
       - equal: {path: metadata.name, value: selfsigned-issuer}
         documentIndex: 0
       - equal:
           path: spec
           value: {selfSigned: {}}
         documentIndex: 0
-      - equal: {path: metadata.name, value: fake-internal-ca}
+      - equal: {path: metadata.name, value: fake-root-ca}
         documentIndex: 1
       - equal: {path: metadata.namespace, value: cert-manager}
         documentIndex: 1
@@ -26,16 +26,43 @@ tests:
           path: spec
           value:
             isCA: true
-            commonName: ca.example.test
-            secretName: fake-internal-ca-key-pair
-            duration: 8760h
-            renewBefore: 2880h
+            commonName: Fake Root CA
+            secretName: fake-root-ca-key-pair
+            duration: 87600h
+            renewBefore: 17520h
             privateKey: {rotationPolicy: Never, algorithm: ECDSA, size: 256}
             issuerRef: {name: selfsigned-issuer, kind: ClusterIssuer}
         documentIndex: 1
-      - equal: {path: metadata.name, value: fake-internal-ca-issuer}
+      - isKind: {of: Issuer}
+        documentIndex: 2
+      - equal: {path: metadata.name, value: fake-root-ca-issuer}
+        documentIndex: 2
+      - equal: {path: metadata.namespace, value: cert-manager}
         documentIndex: 2
       - equal:
           path: spec
-          value: {ca: {secretName: fake-internal-ca-key-pair}}
+          value: {ca: {secretName: fake-root-ca-key-pair}}
         documentIndex: 2
+      - equal: {path: metadata.name, value: fake-intermediate-ca}
+        documentIndex: 3
+      - equal: {path: metadata.namespace, value: cert-manager}
+        documentIndex: 3
+      - equal:
+          path: spec
+          value:
+            isCA: true
+            commonName: Fake Intermediate CA
+            secretName: fake-intermediate-ca-key-pair
+            duration: 8760h
+            renewBefore: 2880h
+            privateKey: {rotationPolicy: Always, algorithm: ECDSA, size: 256}
+            issuerRef: {name: fake-root-ca-issuer, kind: Issuer}
+        documentIndex: 3
+      - isKind: {of: ClusterIssuer}
+        documentIndex: 4
+      - equal: {path: metadata.name, value: fake-internal-ca-issuer}
+        documentIndex: 4
+      - equal:
+          path: spec
+          value: {ca: {secretName: fake-intermediate-ca-key-pair}}
+        documentIndex: 4

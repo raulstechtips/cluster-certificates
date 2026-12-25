@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - [DEVSECOPS-251](https://raulstechtips.atlassian.net/browse/DEVSECOPS-251)
+  - Add a root CA (10 years) and an intermediate CA (1 year) in place of the single internal CA. The issuer and the shared Secret keep their names. To keep the old CA trusted during the change, set `internalCA.previousCASecretName`.
   - Add the certificate issuers, the internal CA, the wildcard certificates, and trust-manager `v0.26.0` with its `Bundle` in one chart. It replaces the `issuers` and `global-certs` charts and the separate `trust-manager` app. All resources keep their names and settings; only their labels change. The default Infisical path of the Cloudflare token is now `/cloudflare`.
 
 [Unreleased]: https://github.com/raulstechtips/cluster-certificates/commits/main
