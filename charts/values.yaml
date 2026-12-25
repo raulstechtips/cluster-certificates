@@ -18,7 +18,7 @@ infisical:
     namespace: ""
   projectSlug: ""
   environmentSlug: ""
-  secretPath: /argocd/apps/env
+  secretPath: /cloudflare
   recursive: true
 
 # The internal CA, its issuers, and the copy of its public certificate in all other namespaces.
