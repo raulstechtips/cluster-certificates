@@ -1,0 +1,46 @@
+# Let's Encrypt issuers. They prove domain ownership with a DNS record in Cloudflare.
+acme:
+  enabled: false
+  email: ""
+  dnsZones: []
+  issuers:
+    - name: letsencrypt-production
+      server: https://acme-v02.api.letsencrypt.org/directory
+    - name: letsencrypt-staging
+      server: https://acme-staging-v02.api.letsencrypt.org/directory
+
+# Reads CLOUDFLARE_API_TOKEN from Infisical into the Secret that the Let's Encrypt issuers use.
+cloudflareToken:
+  enabled: false
+infisical:
+  authRef:
+    name: ""
+    namespace: ""
+  projectSlug: ""
+  environmentSlug: ""
+  secretPath: /cloudflare
+  recursive: true
+
+# The internal CA, its issuers, and the copy of its public certificate in all other namespaces.
+# Other charts use these names. Do not change them.
+internalCA:
+  enabled: false
+  name: raulstechtips-internal-ca
+  commonName: k8s-internal-ca.cluster.local
+  # The Secret with the CA private key. In the other namespaces, the Secret with this name has only ca.crt.
+  secretName: raulstechtips-internal-ca-key-pair
+  issuerName: raulstechtips-internal-ca-issuer
+
+# Each entry can have a `reflector` list of namespaces. Without it, reflector copies the Secret to all namespaces.
+wildcardCertificates: []
+
+trust-manager:
+  # Only the internal CA is shared, so the public CA package is not needed.
+  defaultPackage:
+    enabled: false
+  secretTargets:
+    # trust-manager can read all Secrets in the cluster, so that new namespaces get the CA automatically.
+    enabled: true
+    # The only Secret that trust-manager can change. It must contain internalCA.secretName.
+    authorizedSecrets:
+      - raulstechtips-internal-ca-key-pair

@@ -1,0 +1,6 @@
+dependencies:
+- name: trust-manager
+  repository: https://charts.jetstack.io
+  version: v0.26.0
+digest: sha256:b1c3248085c14807211435c6545f5b22be733cdc93bdf1c1af96fc041d7b9ce2
+generated: "2026-12-25T15:19:33.368323-05:00"

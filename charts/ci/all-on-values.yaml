@@ -1,0 +1,31 @@
+acme:
+  enabled: true
+  email: fake-admin@example.test
+  dnsZones: [example.test]
+cloudflareToken:
+  enabled: true
+infisical:
+  authRef:
+    name: fake-universal-auth
+    namespace: fake-auth
+  projectSlug: fake-project
+  environmentSlug: fake-environment
+internalCA:
+  enabled: true
+  name: fake-internal-ca
+  commonName: ca.example.test
+  secretName: fake-internal-ca-key-pair
+  issuerName: fake-internal-ca-issuer
+wildcardCertificates:
+  - name: fake-production
+    secretName: fake-production-tls
+    domain: example.test
+    issuer: letsencrypt-production
+  - name: fake-stage
+    secretName: fake-stage-tls
+    domain: stage.example.test
+    issuer: letsencrypt-staging
+    reflector: [apps, web]
+trust-manager:
+  secretTargets:
+    authorizedSecrets: [fake-internal-ca-key-pair]

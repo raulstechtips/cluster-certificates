@@ -1,0 +1,58 @@
+suite: Wildcard certificates
+templates:
+  - templates/wildcard-certificates.yaml
+release:
+  name: cluster-certificates
+  namespace: cert-manager
+tests:
+  - it: is empty by default
+    asserts:
+      - hasDocuments: {count: 0}
+  - it: renders each domain and preserves issuer selection
+    values: [../ci/all-on-values.yaml]
+    asserts:
+      - hasDocuments: {count: 2}
+      - equal:
+          path: spec
+          value:
+            commonName: '*.example.test'
+            dnsNames: [example.test, '*.example.test']
+            secretName: fake-production-tls
+            issuerRef: {name: letsencrypt-production, kind: ClusterIssuer}
+            secretTemplate:
+              annotations:
+                reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+                reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+        documentIndex: 0
+      - equal:
+          path: metadata.name
+          value: fake-stage
+        documentIndex: 1
+      - equal:
+          path: spec.issuerRef.name
+          value: letsencrypt-staging
+        documentIndex: 1
+      - equal:
+          path: spec.dnsNames
+          value: [stage.example.test, '*.stage.example.test']
+        documentIndex: 1
+  - it: limits reflection to the namespaces of each certificate
+    set:
+      wildcardCertificates:
+        - {name: limited, secretName: limited-tls, domain: example.test, issuer: fake-issuer, reflector: [apps, web]}
+        - {name: open, secretName: open-tls, domain: open.example.test, issuer: fake-issuer, reflector: []}
+    asserts:
+      - equal:
+          path: spec.secretTemplate.annotations
+          value:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+            reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "apps,web"
+            reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: "apps,web"
+        documentIndex: 0
+      - equal:
+          path: spec.secretTemplate.annotations
+          value:
+            reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+            reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+        documentIndex: 1

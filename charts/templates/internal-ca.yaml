@@ -1,0 +1,45 @@
+{{- if .Values.internalCA.enabled }}
+# Signs only the CA certificate below.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned-issuer
+  labels:
+    {{- include "cluster-certificates.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .Values.internalCA.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cluster-certificates.labels" . | nindent 4 }}
+spec:
+  isCA: true
+  commonName: {{ .Values.internalCA.commonName | quote }}
+  secretName: {{ .Values.internalCA.secretName }}
+  duration: 8760h # 1 year
+  # Must be longer than the lifetime of the certificates that this CA signs.
+  renewBefore: 2880h # 120 days
+  privateKey:
+    # A new key makes all certificates that this CA signed invalid. Change it only as a planned task.
+    rotationPolicy: Never
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: selfsigned-issuer
+    kind: ClusterIssuer
+---
+# Signs the certificates of the databases, Redis and MinIO.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: {{ .Values.internalCA.issuerName }}
+  labels:
+    {{- include "cluster-certificates.labels" . | nindent 4 }}
+spec:
+  ca:
+    secretName: {{ .Values.internalCA.secretName }}
+{{- end }}
