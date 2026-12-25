@@ -1,0 +1,27 @@
+{{- range .Values.wildcardCertificates }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: {{ .name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "cluster-certificates.labels" $ | nindent 4 }}
+spec:
+  commonName: {{ printf "*.%s" .domain | quote }}
+  dnsNames:
+    - {{ .domain | quote }}
+    - {{ printf "*.%s" .domain | quote }}
+  secretName: {{ .secretName }}
+  issuerRef:
+    name: {{ .issuer }}
+    kind: ClusterIssuer
+  secretTemplate:
+    annotations:
+      reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+      reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+      {{- with .reflector }}
+      reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: {{ join "," . | quote }}
+      reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: {{ join "," . | quote }}
+      {{- end }}
+{{- end }}

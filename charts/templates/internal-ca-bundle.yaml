@@ -1,0 +1,34 @@
+{{- if .Values.internalCA.enabled }}
+{{- $secretName := .Values.internalCA.secretName }}
+{{- if not (has $secretName (index .Values "trust-manager").secretTargets.authorizedSecrets) }}
+{{- fail (printf "trust-manager.secretTargets.authorizedSecrets must contain %s, or trust-manager cannot share the internal CA" $secretName) }}
+{{- end }}
+# Copies only the CA certificate, not the private key, to all other namespaces.
+apiVersion: trust.cert-manager.io/v1alpha1
+kind: Bundle
+metadata:
+  name: {{ $secretName }}
+  labels:
+    {{- include "cluster-certificates.labels" . | nindent 4 }}
+spec:
+  sources:
+    - secret:
+        name: {{ $secretName }}
+        # The CA is self-signed, so tls.crt and ca.crt are the same certificate.
+        # trust-manager does not accept the same name and key for the source and the target.
+        key: tls.crt
+  target:
+    secret:
+      key: ca.crt
+      metadata:
+        labels:
+          # CloudNativePG reloads the CA when this Secret changes.
+          cnpg.io/reload: ""
+    namespaceSelector:
+      matchExpressions:
+        # The source Secret with the private key is in this namespace. Never write to it.
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - {{ .Release.Namespace }}
+{{- end }}

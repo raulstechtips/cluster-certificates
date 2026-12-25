@@ -1,0 +1,11 @@
+apiVersion: v2
+name: cluster-certificates
+description: "Certificate issuers, internal CA, wildcard certificates, and trust-manager to share the internal CA."
+type: application
+version: 0.0.0
+dependencies:
+  - name: trust-manager
+    version: v0.26.0
+    repository: https://charts.jetstack.io
+    # trust-manager only shares the internal CA.
+    condition: internalCA.enabled

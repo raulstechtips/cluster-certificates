@@ -1,0 +1,39 @@
+suite: Shared internal CA certificate
+templates:
+  - templates/internal-ca-bundle.yaml
+release:
+  name: cluster-certificates
+  namespace: cert-manager
+tests:
+  - it: is off by default
+    asserts:
+      - hasDocuments: {count: 0}
+  - it: shares only the certificate and never writes to the namespace of the private key
+    values: [../ci/all-on-values.yaml]
+    asserts:
+      - equal: {path: metadata.name, value: fake-internal-ca-key-pair}
+      - equal:
+          path: spec
+          value:
+            sources:
+              - secret: {name: fake-internal-ca-key-pair, key: tls.crt}
+            target:
+              secret:
+                key: ca.crt
+                metadata:
+                  labels: {cnpg.io/reload: ""}
+              namespaceSelector:
+                matchExpressions:
+                  - {key: kubernetes.io/metadata.name, operator: NotIn, values: [cert-manager]}
+  - it: works with the default names
+    set:
+      internalCA.enabled: true
+    asserts:
+      - equal: {path: metadata.name, value: raulstechtips-internal-ca-key-pair}
+  - it: rejects a Secret that trust-manager cannot write
+    set:
+      internalCA.enabled: true
+      internalCA.secretName: other-ca
+    asserts:
+      - failedTemplate:
+          errorMessage: trust-manager.secretTargets.authorizedSecrets must contain other-ca, or trust-manager cannot share the internal CA

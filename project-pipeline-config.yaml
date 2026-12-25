@@ -1,0 +1,15 @@
+project-config:
+  project-name: cluster-certificates
+  project-description: "Helm chart that installs trust-manager, the certificate issuers, the internal CA and the wildcard certificates"
+  project-namespace: cert-manager
+  publish-targets: [ghcr]
+  argo-deploy-targets:
+    - cluster-certificates
+  argo-release-targets:
+    - cluster-certificates
+  pipeline-steps:
+    helm-test: true
+    trivy-scan: true
+    opengrep-scan: true
+    helm-package-upload: true
+    argo-deploy: true

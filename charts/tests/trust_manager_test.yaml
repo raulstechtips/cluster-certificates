@@ -1,0 +1,26 @@
+suite: trust-manager settings
+templates:
+  - charts/trust-manager/templates/clusterrole.yaml
+  - charts/trust-manager/templates/deployment.yaml
+release:
+  name: cluster-certificates
+  namespace: cert-manager
+tests:
+  - it: can write only the shared CA Secret
+    template: charts/trust-manager/templates/clusterrole.yaml
+    set:
+      internalCA.enabled: true
+    asserts:
+      - contains:
+          path: rules
+          content:
+            apiGroups: [""]
+            resources: [secrets]
+            verbs: [create, patch, delete]
+            resourceNames: [raulstechtips-internal-ca-key-pair]
+  - it: keeps its name when the release name is different
+    template: charts/trust-manager/templates/deployment.yaml
+    set:
+      internalCA.enabled: true
+    asserts:
+      - equal: {path: metadata.name, value: trust-manager}
