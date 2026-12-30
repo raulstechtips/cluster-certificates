@@ -26,7 +26,7 @@ Install the chart in the namespace `cert-manager`. cert-manager reads the Secret
 
 ## Values
 
-Environment values are in `cluster-config` (`apps/<env>/cluster-certificates.yaml`). All parts are off by default.
+Environment values are in `cluster-config` (`apps/<env>/cluster-certificates.yaml`). Only the internal CA and trust-manager are on by default.
 
 | Value | Default | Function |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Environment values are in `cluster-config` (`apps/<env>/cluster-certificates.yam
 | `acme.issuers` | production and staging | Name and server of each issuer. |
 | `cloudflareToken.enabled` | `false` | Read the Cloudflare token from Infisical. |
 | `infisical.*` | see `values.yaml` | Location of the token in Infisical. |
-| `internalCA.enabled` | `false` | Create the root CA, the intermediate CA and their issuers, and install trust-manager. |
+| `internalCA.enabled` | `true` | Create the root CA, the intermediate CA and their issuers, and install trust-manager. |
 | `internalCA.root.*`, `internalCA.intermediate.*` | see `values.yaml` | Names and lifetimes of the two CAs. |
 | `internalCA.issuerName`, `internalCA.sharedSecretName` | see `values.yaml` | Names that other charts use. Do not change them. |
 | `internalCA.previousCASecretName` | empty | Secret in the release namespace with an old CA that stays trusted during a change of the root. |

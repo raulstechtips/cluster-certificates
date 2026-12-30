@@ -23,8 +23,10 @@ infisical:
 
 # The internal CA. The root signs only the intermediate, and the intermediate signs the certificates of the apps.
 # All other namespaces get only the public certificate of the root.
+# This also installs trust-manager. It is on by default because all clusters use it, and the pipeline scans
+# only the images that the default values enable.
 internalCA:
-  enabled: false
+  enabled: true
   root:
     name: raulstechtips-root-ca
     commonName: raulstechtips Root CA
