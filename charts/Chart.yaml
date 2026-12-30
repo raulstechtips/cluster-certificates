@@ -2,7 +2,7 @@ apiVersion: v2
 name: cluster-certificates
 description: "Certificate issuers, internal CA, wildcard certificates, and trust-manager to share the internal CA."
 type: application
-version: 1.1.0-main-0d38e-6
+version: 1.1.0-main-0865e-7
 dependencies:
   - name: trust-manager
     version: v0.26.0
