@@ -5,7 +5,9 @@ release:
   name: cluster-certificates
   namespace: cert-manager
 tests:
-  - it: is off by default
+  - it: can be turned off
+    set:
+      internalCA.enabled: false
     asserts:
       - hasDocuments: {count: 0}
   - it: shares only the root certificate and never writes to the namespace of the private key
@@ -35,14 +37,11 @@ tests:
           value:
             - secret: {name: fake-root-ca-key-pair, key: tls.crt}
             - secret: {name: fake-old-ca, key: tls.crt}
-  - it: works with the default names
-    set:
-      internalCA.enabled: true
+  - it: is on by default with the default names
     asserts:
       - equal: {path: metadata.name, value: raulstechtips-internal-ca-key-pair}
   - it: rejects a Secret that trust-manager cannot write
     set:
-      internalCA.enabled: true
       internalCA.sharedSecretName: other-ca
     asserts:
       - failedTemplate:

@@ -5,7 +5,9 @@ release:
   name: cluster-certificates
   namespace: cert-manager
 tests:
-  - it: is off by default
+  - it: can be turned off
+    set:
+      internalCA.enabled: false
     asserts:
       - hasDocuments: {count: 0}
   - it: signs the intermediate with the root, and the apps with the intermediate

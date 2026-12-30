@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [DEVSECOPS-251](https://raulstechtips.atlassian.net/browse/DEVSECOPS-251)
+  - Turn on the internal CA and trust-manager by default, as on dev and prod. The image scan can then find the trust-manager image in the default values.
+
 - Dependency updates
   - Upgrade `jenkins-shared-library` from `1.3.0` to `2.1.1`.
 

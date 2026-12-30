@@ -8,8 +8,6 @@ release:
 tests:
   - it: can write only the shared CA Secret
     template: charts/trust-manager/templates/clusterrole.yaml
-    set:
-      internalCA.enabled: true
     asserts:
       - contains:
           path: rules
@@ -20,7 +18,5 @@ tests:
             resourceNames: [raulstechtips-internal-ca-key-pair]
   - it: keeps its name when the release name is different
     template: charts/trust-manager/templates/deployment.yaml
-    set:
-      internalCA.enabled: true
     asserts:
       - equal: {path: metadata.name, value: trust-manager}
